@@ -155,3 +155,47 @@ TEST(GpuBackends, MaxStepsIsEnforced)
         EXPECT_THROW(s.run(1.0), std::runtime_error);
     }
 }
+
+// Analytic physics oracle, not CPU/GPU agreement. Weak, nonzero Bz avoids
+// magnetic null regularization; fluid backreaction is negligible here.
+TEST(GpuBackends, NonIdealAnalyticDecay)
+{
+    const auto backends = available_backends();
+    if (backends.empty()) {
+        GTEST_SKIP() << "no GPU backend available";
+    }
+    const double pi = std::acos(-1.0);
+    for (const auto& b : backends) {
+        for (bool ad : {false, true}) {
+            for (bool vertical : {false, true}) {
+                MHDSolver s(vertical ? 4 : 64, vertical ? 64 : 4, 0, 1, 0, 1);
+                s.set_limiter_mc();
+                s.set_cfl(.3);
+                if (ad)
+                    s.enable_ambipolar(.1);
+                else
+                    s.enable_ohmic(.1);
+                const auto& g = s.grid();
+                for (int j = g.j_begin(); j < g.j_end(); ++j)
+                    for (int i = g.i_begin(); i < g.i_end(); ++i) {
+                        const double x = vertical ? g.get_y(j) : g.get_x(i);
+                        s.state().set_state(i, j,
+                                            to_conservative({1, 0, 0, 0, 1, 0, 0,
+                                                             .01 + .001 * std::sin(2 * pi * x), 0},
+                                                            5. / 3.));
+                    }
+                s.set_backend(b.backend, b.precision);
+                s.run(.05);
+                double amplitude = 0;
+                for (int j = g.j_begin(); j < g.j_end(); ++j)
+                    for (int i = g.i_begin(); i < g.i_end(); ++i) {
+                        const double x = vertical ? g.get_y(j) : g.get_x(i);
+                        amplitude += 2 * s.state().bz[s.state().index(i, j)] *
+                                     std::sin(2 * pi * x) / (g.nx * g.ny);
+                    }
+                EXPECT_NEAR(amplitude, .001 * std::exp(-.1 * 4 * pi * pi * .05), 5e-6)
+                    << s.backend_device() << " AD=" << ad << " y=" << vertical;
+            }
+        }
+    }
+}

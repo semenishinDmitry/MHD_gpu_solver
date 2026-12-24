@@ -189,7 +189,7 @@ inline float3 nonideal_electric_field(float3 J, float3 B, constant Params& P)
         E += P.eta_hall * JxB * (1.0f / sqrt(B2));
     }
     if (P.ambipolar != 0) {
-        E += P.eta_ambipolar * cross(JxB, B) * (1.0f / B2);
+        E -= P.eta_ambipolar * cross(JxB, B) * (1.0f / B2);
     }
     return E;
 }
@@ -485,7 +485,7 @@ kernel void flux_x(device const float* W [[buffer(3)]], device float* fx [[buffe
         const float3 E = nonideal_electric_field(Jf, B, P);
         F[6] += -E.z;
         F[7] += E.y;
-        F[4] += B.y * E.z - B.z * E.y;
+        F[4] += E.y * B.z - E.z * B.y;
     }
     for (int c = 0; c < 9; ++c) {
         fx[c * n + idx] = F[c];
@@ -513,7 +513,7 @@ kernel void flux_y(device const float* W [[buffer(3)]], device float* fy [[buffe
         const float3 E = nonideal_electric_field(Jf, B, P);
         F[5] += E.z;
         F[7] += -E.x;
-        F[4] += B.z * E.x - B.x * E.z;
+        F[4] += E.z * B.x - E.x * B.z;
     }
     for (int c = 0; c < 9; ++c) {
         fy[c * n + idx] = F[c];

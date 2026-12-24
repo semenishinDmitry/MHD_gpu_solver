@@ -330,9 +330,9 @@ __device__ V3<Real> nonideal_e(V3<Real> J, V3<Real> B, const Params<Real>& P)
     if (P.ambipolar != 0) {
         const V3<Real> JxBxB = cross3(JxB, B);
         const Real invB2 = Real(1.0) / B2;
-        E.x += P.eta_ambipolar * JxBxB.x * invB2;
-        E.y += P.eta_ambipolar * JxBxB.y * invB2;
-        E.z += P.eta_ambipolar * JxBxB.z * invB2;
+        E.x -= P.eta_ambipolar * JxBxB.x * invB2;
+        E.y -= P.eta_ambipolar * JxBxB.y * invB2;
+        E.z -= P.eta_ambipolar * JxBxB.z * invB2;
     }
     return E;
 }
@@ -375,11 +375,11 @@ __device__ __forceinline__ void face_flux(const Real* __restrict__ W, Real* __re
         if (!YDir) {
             out[6] += -E.z;
             out[7] += E.y;
-            out[4] += B.y * E.z - B.z * E.y;
+            out[4] += E.y * B.z - E.z * B.y;
         } else {
             out[5] += E.z;
             out[7] += -E.x;
-            out[4] += B.z * E.x - B.x * E.z;
+            out[4] += E.z * B.x - E.x * B.z;
         }
     }
     for (int c = 0; c < 9; ++c) {

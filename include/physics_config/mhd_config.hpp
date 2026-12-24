@@ -9,7 +9,7 @@
 // Generalized Ohm electric field:
 //   E = η_O J
 //     + η_H (J × B) / |B|
-//     + η_A (J × B) × B / |B|²
+//     - η_A (J × B) × B / |B|²
 struct NonIdealConfig {
     bool ohmic = false;
     bool hall = false;

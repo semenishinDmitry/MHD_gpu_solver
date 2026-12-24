@@ -46,13 +46,13 @@ damping parameter (`glm_alpha` in the code).
 ## Non-ideal terms (optional)
 
 When enabled, an additional electric field \(\mathbf{E}_{\mathrm{ni}}\) enters Faraday’s law
-and the energy flux as \(\mathbf{B}\times\mathbf{E}_{\mathrm{ni}}\):
+and the energy flux as \(\mathbf{E}_{\mathrm{ni}}\times\mathbf{B}\):
 
 \[
 \mathbf{E}_{\mathrm{ni}}
   = \eta_{\mathrm{ohm}}\mathbf{J}
   + \eta_{\mathrm{Hall}}\mathbf{J}\times\hat{\mathbf{B}}
-  + \eta_{\mathrm{A}}(\mathbf{J}\times\mathbf{B})\times\mathbf{B}/B^2,
+  - \eta_{\mathrm{A}}(\mathbf{J}\times\mathbf{B})\times\mathbf{B}/B^2,
 \quad \mathbf{J}=\nabla\times\mathbf{B}.
 \]
 
@@ -63,3 +63,8 @@ See `include/mhd/nonideal.hpp` for the discrete face fluxes.
 Ideal MHD requires \(\nabla\cdot\mathbf{B}=0\). The GLM subsystem transports and damps
 divergence errors; the diagnostic `max_div_b` monitors
 \(\max|\partial_x B_x + \partial_y B_y|\) on cell centres.
+
+Faraday gives ∂t(B²/2) + ∇·(E_ni × B) = −J·E_ni for the
+non-ideal part. Thus J·E_ni = η_O J² + η_A J_perp² ≥ 0 for
+nonnegative dissipative coefficients; Hall contributes zero. This magnetic
+energy becomes internal energy, not a source of total energy.

@@ -109,6 +109,10 @@ set_target_properties(mhd_solver_app PROPERTIES OUTPUT_NAME mhd_solver)
 target_link_libraries(mhd_solver_app PRIVATE mhd_headers)
 mhd_apply_flags(mhd_solver_app)
 
+add_executable(mhd_disk tools/mhd_disk.cpp)
+target_link_libraries(mhd_disk PRIVATE mhd_headers)
+mhd_apply_flags(mhd_disk)
+
 add_executable(mhd_verify tools/mhd_verify.cpp)
 target_link_libraries(mhd_verify PRIVATE mhd_headers)
 mhd_apply_flags(mhd_verify)

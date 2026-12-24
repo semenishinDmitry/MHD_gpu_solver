@@ -54,10 +54,10 @@ TEST(NonIdeal, ElectricFieldAmbipolarOnly)
 {
     const Vec3 J{0.0, 1.0, 0.0};
     const Vec3 B{1.0, 0.0, 0.0};
-    // J×B=(0,0,-1), (J×B)×B=(0,-1,0), /B² => E = η_A (0,-1,0)
+    // J×B=(0,0,-1), (J×B)×B=(0,-1,0), /B² => E = -η_A (0,-1,0)
     const auto E = nonideal_electric_field(J, B, NonIdealConfig::with_ambipolar(0.5));
     EXPECT_NEAR(E.x, 0.0, 1e-12);
-    EXPECT_NEAR(E.y, -0.5, 1e-12);
+    EXPECT_NEAR(E.y, 0.5, 1e-12);
     EXPECT_NEAR(E.z, 0.0, 1e-12);
 }
 

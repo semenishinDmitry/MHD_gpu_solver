@@ -18,6 +18,7 @@ add_executable(mhd_tests
     test_mhd_operator.cpp
     test_time_integrator.cpp
     test_muscl_glm.cpp
+    test_disk_physics.cpp
     test_nonideal.cpp
     test_field_ops.cpp
     test_physics_extra.cpp

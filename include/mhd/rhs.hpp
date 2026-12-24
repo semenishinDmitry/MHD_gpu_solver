@@ -85,10 +85,10 @@ inline void add_nonideal_x_row(const PrimitiveField& W, const RHSWorkspace& work
             avg3(work.Jx[il], work.Jy[il], work.Jz[il], work.Jx[ir], work.Jy[ir], work.Jz[ir]);
         const Vec3 B = avg3(W.bx[il], W.by[il], W.bz[il], W.bx[ir], W.by[ir], W.bz[ir]);
         const Vec3 E = nonideal_electric_field(J, B, cfg);
-        // F_by += -Ez, F_bz += +Ey, F_E += (B x E)_x = By Ez - Bz Ey
+        // F_by += -Ez, F_bz += +Ey, F_E += (E x B)_x = Ey Bz - Ez By
         fx.c[6][k] += -E.z;
         fx.c[7][k] += E.y;
-        fx.c[4][k] += B.y * E.z - B.z * E.y;
+        fx.c[4][k] += E.y * B.z - E.z * B.y;
     }
 }
 
@@ -106,10 +106,10 @@ inline void add_nonideal_y_row(const PrimitiveField& W, const RHSWorkspace& work
             avg3(work.Jx[ib], work.Jy[ib], work.Jz[ib], work.Jx[it], work.Jy[it], work.Jz[it]);
         const Vec3 B = avg3(W.bx[ib], W.by[ib], W.bz[ib], W.bx[it], W.by[it], W.bz[it]);
         const Vec3 E = nonideal_electric_field(J, B, cfg);
-        // F_bx += +Ez, F_bz += -Ex, F_E += (B x E)_y = Bz Ex - Bx Ez
+        // F_bx += +Ez, F_bz += -Ex, F_E += (E x B)_y = Ez Bx - Ex Bz
         fy.c[5][k] += E.z;
         fy.c[7][k] += -E.x;
-        fy.c[4][k] += B.z * E.x - B.x * E.z;
+        fy.c[4][k] += E.z * B.x - E.x * B.z;
     }
 }
 

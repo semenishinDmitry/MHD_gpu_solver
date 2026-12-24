@@ -93,9 +93,9 @@ inline Vec3 nonideal_electric_field(const Vec3& J, const Vec3& B, const NonIdeal
     if (cfg.ambipolar) {
         const Vec3 JxBxB = cross(JxB, B);
         const double invB2 = 1.0 / B2;
-        E.x += cfg.eta_ambipolar * JxBxB.x * invB2;
-        E.y += cfg.eta_ambipolar * JxBxB.y * invB2;
-        E.z += cfg.eta_ambipolar * JxBxB.z * invB2;
+        E.x -= cfg.eta_ambipolar * JxBxB.x * invB2;
+        E.y -= cfg.eta_ambipolar * JxBxB.y * invB2;
+        E.z -= cfg.eta_ambipolar * JxBxB.z * invB2;
     }
 
     return E;
@@ -109,8 +109,8 @@ inline Vec3 avg3(double ax, double ay, double az, double bx, double by, double b
 // Add -∇·F_NI to magnetic and energy RHS via face electric fields.
 // Hyperbolic fluxes are already stored in fx/fy; we accumulate resistive fluxes there.
 // Induction: Faraday ∂t B = -∇×E (face fluxes of E).
-// Energy: Poynting contribution written as B×E_ni (= -E_ni×B), consistent with
-// ∂t E + ∇·(... + B×E_ni) = 0 in the model equations.
+// Energy: Poynting flux E_ni × B. Magnetic loss J·E_ni becomes heat;
+// do not add a separate Joule source to the conserved total energy.
 inline void add_nonideal_face_fluxes(const PrimitiveField& W, StateField& fx, StateField& fy,
                                      const Grid2D& grid, const double* MHD_RESTRICT Jx,
                                      const double* MHD_RESTRICT Jy, const double* MHD_RESTRICT Jz,
@@ -129,10 +129,10 @@ inline void add_nonideal_face_fluxes(const PrimitiveField& W, StateField& fx, St
             const Vec3 E = nonideal_electric_field(J, B, cfg);
 
             const int fidx = fx.index(i, j);
-            // F_by += -Ez, F_bz += +Ey, F_E += (B × E)_x = By Ez - Bz Ey
+            // F_by += -Ez, F_bz += +Ey, F_E += (E × B)_x = Ey Bz - Ez By
             fx.by[fidx] += -E.z;
             fx.bz[fidx] += E.y;
-            fx.energy[fidx] += B.y * E.z - B.z * E.y;
+            fx.energy[fidx] += E.y * B.z - E.z * B.y;
         }
     }
 
@@ -147,10 +147,10 @@ inline void add_nonideal_face_fluxes(const PrimitiveField& W, StateField& fx, St
             const Vec3 E = nonideal_electric_field(J, B, cfg);
 
             const int fidx = fy.index(i, j);
-            // F_bx += +Ez, F_bz += -Ex, F_E += (B × E)_y = Bz Ex - Bx Ez
+            // F_bx += +Ez, F_bz += -Ex, F_E += (E × B)_y = Ez Bx - Ex Bz
             fy.bx[fidx] += E.z;
             fy.bz[fidx] += -E.x;
-            fy.energy[fidx] += B.z * E.x - B.x * E.z;
+            fy.energy[fidx] += E.z * B.x - E.x * B.z;
         }
     }
 }

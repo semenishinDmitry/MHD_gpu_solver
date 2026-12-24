@@ -127,3 +127,6 @@ Geometry rasterization is pure Python (`gui/geometry.py`); the C++ core consumes
 ## Citation
 
 See [`CITATION.cff`](CITATION.cff).
+
+CPU fp64 axisymmetric stratified disk, physical nonideal verification and Gaussian-CGS
+DPDM export: [model, tests and limitations](docs/disk_dpdm.md).
